@@ -20,21 +20,17 @@ import { normalizeConfig } from './src/config.js';
 import {
   DEVICE_BLUEPRINTS,
   buildDiscoveredDevices,
-  buildTransportEntries,
   createPoller,
   findBlueprintByDevice,
-  identifyDevice,
 } from './src/devices/index.js';
+import { refresh } from './src/devices/fan.js';
 import { SCENE_ACTIONS } from './src/scenes.js';
-import { WIDGETS, refreshWidgets } from './src/widgets.js';
+import { WIDGETS } from './src/widgets.js';
 
 const gladys = new GladysIntegration();
 
 // Current configuration (hot-reloaded via onConfigUpdated).
 let config = normalizeConfig();
-
-// Cleanup functions for the "push" subscriptions (e.g. the motion sensor).
-let pushCleanups = [];
 
 // --- Discovery: Gladys asks for the list of devices --------------------------
 gladys.onScanRequest(async () => {
@@ -51,19 +47,6 @@ gladys.onSetValue(async (device, feature, value) => {
     throw new Error(`No command handler for ${device.external_id}`);
   }
   await blueprint.onSetValue(gladys, { device, feature, value, config });
-});
-
-// --- Camera: Gladys needs a FRESH image of a camera device -------------------
-// Triggered by the dashboard live view or a chat intent. The resolved
-// `image/jpg;base64,...` string (≤ 150 KB) is acked back to Gladys; the ack is
-// awaited under 15 s (not the usual 5 s), so a real capture fits.
-gladys.onGetImage(async (device) => {
-  logger.info(`onGetImage <- ${device.external_id}`);
-  const blueprint = findBlueprintByDevice(gladys, device);
-  if (!blueprint || typeof blueprint.onGetImage !== 'function') {
-    throw new Error(`No camera handler for ${device.external_id}`);
-  }
-  return blueprint.onGetImage(gladys, { device, config });
 });
 
 // --- Polling: Gladys asks to refresh a device --------------------------------
@@ -86,22 +69,12 @@ for (const blueprint of DEVICE_BLUEPRINTS) {
   }
 }
 
-// The `identify` action targets ONE device chosen by the user, so it is not
-// owned by a single blueprint. Its manifest field declares
-// `"source": "devices"` (SDK v0.7+): instead of static `options`, the
-// Configuration screen fills the select with the integration's own created
-// devices, and the handler receives the chosen external_id as a field value.
-gladys.onAction('identify', (fields) => {
-  logger.info(`Action identify <- ${fields.device}`);
-  return identifyDevice(gladys, fields.device, config);
-});
-
 // --- Scene actions: operations a scene author placed in a scene -------------
 // Each action declared in the `scene_actions` field of the manifest is
 // registered per key (SDK v0.14+, Gladys 5.1+). The handler receives the
 // RESOLVED fields and returns the declared outputs (see src/scenes.js). Scene
 // TRIGGERS need no handler: the devices fire them with publishSceneEvent (see
-// src/devices/motionSensor.js).
+// src/devices/fan.js).
 for (const [actionKey, handler] of Object.entries(SCENE_ACTIONS)) {
   gladys.onSceneAction(actionKey, (fields) => handler(gladys, { fields, config }));
 }
@@ -123,15 +96,8 @@ for (const [widgetKey, widget] of Object.entries(WIDGETS)) {
 gladys.onConfigUpdated(async (newConfig) => {
   logger.info('onConfigUpdated -> new configuration received');
   config = normalizeConfig(newConfig);
-  // Re-publish the devices: some properties (the temperature unit) depend on it.
-  // publishDiscoveredDevices is idempotent (upsert by external_id).
-  await gladys.publishDiscoveredDevices(buildDiscoveredDevices(gladys, config));
-  // The reserved GLADYS_PREFER_LOCAL key arrives here like any other key:
-  // re-route the dual-channel devices, then reflect the ACTUAL outcome.
-  await publishDeviceTransports();
-  // The dashboard widget shows config-derived values (plug connection,
-  // observed location): nudge it instead of waiting for its content TTL.
-  refreshWidgets(gladys);
+  // The address may have changed: read the unit right away.
+  await refreshNow();
 });
 
 // --- Connection lifecycle ----------------------------------------------------
@@ -146,22 +112,10 @@ gladys.on('connected', async () => {
     // 2) (Re)publish all devices as soon as we are connected.
     await gladys.publishDiscoveredDevices(buildDiscoveredDevices(gladys, config));
 
-    // 3) Publish the per-device transport badge (cloud/local, dual-channel
-    // devices only). Lightweight channel: on a live switch, call it again
-    // without re-publishing the devices.
-    await publishDeviceTransports();
-    // The widget's computed rows (plug connection, observed location) follow
-    // the config and the transports just re-published, and the nudges sent
-    // while the socket was down were dropped: re-sync open dashboards too.
-    refreshWidgets(gladys);
+    // 3) Read the unit now, without waiting for the first poll.
+    await refreshNow();
 
-    // 4) Start the real-time subscriptions ("push" sensors, camera snapshots).
-    stopPushSubscriptions();
-    pushCleanups = DEVICE_BLUEPRINTS.filter((bp) => typeof bp.startPush === 'function').map((bp) =>
-      bp.startPush(gladys, config),
-    );
-
-    // 5) Report the application-level status, shown in the Configuration
+    // 4) Report the application-level status, shown in the Configuration
     // screen. Distinct from the container state machine: an integration can
     // be RUNNING and still disconnected from its third-party service.
     await gladys.setConnectionStatus(true);
@@ -176,43 +130,30 @@ gladys.on('connected', async () => {
   }
 });
 
-gladys.on('disconnected', () => {
-  stopPushSubscriptions();
-});
-
-// Publish the effective transport of every dual-channel device
-// ('local' | 'cloud' | 'unreachable'), rendered as a badge in the Gladys UI.
-// An entry can also flag a degraded state (`{ degraded: true, message }`,
-// SDK v0.7+): the badge keeps its transport color plus an orange dot, and the
-// tooltip shows the reason — see src/devices/plug.js.
-async function publishDeviceTransports() {
-  const entries = buildTransportEntries(gladys, config);
-  if (entries.length > 0) {
-    await gladys.publishTransports(entries);
+// Read the unit once, when the address is known. Never throws: a failed read
+// is reported through the connection status.
+async function refreshNow() {
+  if (!config.host) {
+    await gladys.setConnectionStatus(false, {
+      en: 'Enter the address of the WiFi add-on in the configuration.',
+      fr: "Saisissez l'adresse du module WiFi dans la configuration.",
+      de: 'Geben Sie die Adresse des WiFi-Moduls in der Konfiguration ein.',
+      es: 'Introduzca la dirección del módulo WiFi en la configuración.',
+    });
+    return;
   }
-}
-
-function stopPushSubscriptions() {
-  for (const cleanup of pushCleanups) {
-    try {
-      cleanup?.();
-    } catch (err) {
-      logger.error('Push subscription cleanup failed', err);
-    }
-  }
-  pushCleanups = [];
+  await refresh(gladys, config);
 }
 
 // --- Graceful shutdown -------------------------------------------------------
-// The SDK stops the push subscriptions, disconnects cleanly and exits with
+// The SDK disconnects cleanly and exits with
 // code 0 when the supervisor stops the container (SIGTERM/SIGINT).
 gladys.handleShutdown((signal) => {
   logger.info(`Received ${signal} -> graceful shutdown`);
-  stopPushSubscriptions();
 });
 
 // --- Startup -----------------------------------------------------------------
-logger.info('Starting the template integration...');
+logger.info('Starting the Itho Daalderop (WiFi add-on) integration...');
 gladys.connect().catch((err) => {
   logger.error('Initial connection failed', err);
   process.exit(1);
