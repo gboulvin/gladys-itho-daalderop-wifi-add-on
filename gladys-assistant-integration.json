@@ -3,176 +3,511 @@
   "type": "device",
   "name": "Itho Daalderop (WiFi add-on)",
   "description": {
-    "en": "Ventilation Itho via module WiFi (très répandu aux Pays-Bas)",
-    "fr": "Intégration Itho Daalderop (WiFi add-on) pour Gladys Assistant.",
-    "de": "Itho Daalderop (WiFi add-on)-Integration für Gladys Assistant.",
-    "es": "Integración de Itho Daalderop (WiFi add-on) para Gladys Assistant."
+    "en": "Control your Itho ventilation unit locally through its WiFi add-on",
+    "fr": "Pilotez votre ventilation Itho en local via son module WiFi",
+    "de": "Itho-Lüftung lokal über das WiFi-Add-on steuern",
+    "es": "Controle su ventilación Itho en local mediante su módulo WiFi"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-itho-daalderop-wifi-add-on:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-itho-daalderop-wifi-add-on/main/cover.png",
   "categories": ["climate"],
-  "transports": ["local", "cloud"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
-      "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
       },
-      "links": [
-        {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
-        }
-      ]
+      "description": {
+        "en": "Enter the IP address or name of the Itho WiFi add-on on your home network. Nothing leaves your network.",
+        "fr": "Saisissez l'adresse IP ou le nom du module WiFi Itho sur votre réseau local. Rien ne quitte votre réseau.",
+        "de": "Geben Sie die IP-Adresse oder den Namen des Itho-WiFi-Moduls in Ihrem Heimnetz ein. Nichts verlässt Ihr Netzwerk.",
+        "es": "Introduzca la dirección IP o el nombre del módulo WiFi de Itho en su red local. Nada sale de su red."
+      }
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "host",
+      "type": "text",
+      "label": {
+        "en": "Address of the WiFi add-on",
+        "fr": "Adresse du module WiFi",
+        "de": "Adresse des WiFi-Moduls",
+        "es": "Dirección del módulo WiFi"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "IP address or host name, without http://.",
+        "fr": "Adresse IP ou nom d'hôte, sans http://.",
+        "de": "IP-Adresse oder Hostname, ohne http://.",
+        "es": "Dirección IP o nombre de host, sin http://."
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.1.50",
+        "fr": "ex. 192.168.1.50",
+        "de": "z. B. 192.168.1.50",
+        "es": "p. ej. 192.168.1.50"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "username",
+      "type": "text",
+      "label": {
+        "en": "Username (optional)",
+        "fr": "Identifiant (facultatif)",
+        "de": "Benutzername (optional)",
+        "es": "Usuario (opcional)"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "Only if you protected the add-on web interface with a password.",
+        "fr": "Seulement si vous avez protégé l'interface web du module par un mot de passe.",
+        "de": "Nur wenn Sie die Weboberfläche des Moduls mit einem Passwort geschützt haben.",
+        "es": "Solo si ha protegido la interfaz web del módulo con contraseña."
+      },
+      "required": false
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password (optional)",
+        "fr": "Mot de passe (facultatif)",
+        "de": "Passwort (optional)",
+        "es": "Contraseña (opcional)"
+      },
+      "required": false
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the unit is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture de l'unité, en secondes (une minute minimum).",
+        "de": "Wie oft das Gerät gelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura de la unidad, en segundos (mínimo un minuto)."
       },
       "required": false,
-      "default": 300,
+      "default": 60,
       "min": 60,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 15
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "speed_changed",
+      "label": {
+        "en": "Ventilation level changed",
+        "fr": "Niveau de ventilation modifié",
+        "de": "Lüftungsstufe geändert",
+        "es": "Nivel de ventilación cambiado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The fan moved to another level (low, medium or high).",
+        "fr": "Le ventilateur est passé à un autre niveau (bas, moyen ou haut).",
+        "de": "Der Lüfter wechselte auf eine andere Stufe (niedrig, mittel oder hoch).",
+        "es": "El ventilador pasó a otro nivel (bajo, medio o alto)."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Unit",
+            "fr": "Unité",
+            "de": "Gerät",
+            "es": "Unidad"
+          }
         },
         {
-          "key": "target",
+          "key": "level",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "New level",
+            "fr": "Nouveau niveau",
+            "de": "Neue Stufe",
+            "es": "Nuevo nivel"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "low",
+              "label": {
+                "en": "Low",
+                "fr": "Bas",
+                "de": "Niedrig",
+                "es": "Bajo"
+              }
+            },
+            {
+              "value": "medium",
+              "label": {
+                "en": "Medium",
+                "fr": "Moyen",
+                "de": "Mittel",
+                "es": "Medio"
+              }
+            },
+            {
+              "value": "high",
+              "label": {
+                "en": "High",
+                "fr": "Haut",
+                "de": "Hoch",
+                "es": "Alto"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "level",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New level",
+            "fr": "Nouveau niveau",
+            "de": "Neue Stufe",
+            "es": "Nuevo nivel"
+          }
+        },
+        {
+          "key": "speed",
+          "type": "number",
+          "label": {
+            "en": "Speed (%)",
+            "fr": "Vitesse (%)",
+            "de": "Geschwindigkeit (%)",
+            "es": "Velocidad (%)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "connection_changed",
+      "label": {
+        "en": "Connection changed",
+        "fr": "Connexion modifiée",
+        "de": "Verbindung geändert",
+        "es": "Conexión cambiada"
+      },
+      "description": {
+        "en": "The WiFi add-on became reachable or unreachable.",
+        "fr": "Le module WiFi est devenu joignable ou injoignable.",
+        "de": "Das WiFi-Modul ist erreichbar oder nicht mehr erreichbar.",
+        "es": "El módulo WiFi pasó a ser accesible o inaccesible."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Unit",
+            "fr": "Unité",
+            "de": "Gerät",
+            "es": "Unidad"
+          }
+        },
+        {
+          "key": "state",
+          "type": "select",
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          },
+          "options": [
+            {
+              "value": "online",
+              "label": {
+                "en": "Online",
+                "fr": "En ligne",
+                "de": "Online",
+                "es": "En línea"
+              }
+            },
+            {
+              "value": "offline",
+              "label": {
+                "en": "Unreachable",
+                "fr": "Injoignable",
+                "de": "Nicht erreichbar",
+                "es": "Inaccesible"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "set_mode",
+      "label": {
+        "en": "Set the ventilation mode",
+        "fr": "Régler le mode de ventilation",
+        "de": "Lüftungsmodus einstellen",
+        "es": "Ajustar el modo de ventilación"
+      },
       "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+        "en": "Switch the unit to a preset: auto, low, timer, away, cooking...",
+        "fr": "Passe l'unité sur un préréglage : auto, bas, minuterie, absent, cuisine...",
+        "de": "Schaltet das Gerät auf eine Voreinstellung: Auto, Niedrig, Timer, Abwesend, Kochen...",
+        "es": "Pone la unidad en un preajuste: auto, baja, temporizador, ausente, cocina..."
       },
       "timeout_seconds": 15,
       "fields": [
         {
-          "key": "device",
+          "key": "mode",
           "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "label": {
+            "en": "Mode",
+            "fr": "Mode",
+            "de": "Modus",
+            "es": "Modo"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "auto",
+              "label": {
+                "en": "Auto",
+                "fr": "Auto",
+                "de": "Auto",
+                "es": "Auto"
+              }
+            },
+            {
+              "value": "low",
+              "label": {
+                "en": "Low",
+                "fr": "Bas",
+                "de": "Niedrig",
+                "es": "Baja"
+              }
+            },
+            {
+              "value": "medium",
+              "label": {
+                "en": "Medium",
+                "fr": "Moyen",
+                "de": "Mittel",
+                "es": "Media"
+              }
+            },
+            {
+              "value": "high",
+              "label": {
+                "en": "High",
+                "fr": "Haut",
+                "de": "Hoch",
+                "es": "Alta"
+              }
+            },
+            {
+              "value": "timer1",
+              "label": {
+                "en": "Timer 1 (10 min)",
+                "fr": "Minuterie 1 (10 min)",
+                "de": "Timer 1 (10 Min.)",
+                "es": "Temporizador 1 (10 min)"
+              }
+            },
+            {
+              "value": "timer2",
+              "label": {
+                "en": "Timer 2 (20 min)",
+                "fr": "Minuterie 2 (20 min)",
+                "de": "Timer 2 (20 Min.)",
+                "es": "Temporizador 2 (20 min)"
+              }
+            },
+            {
+              "value": "timer3",
+              "label": {
+                "en": "Timer 3 (30 min)",
+                "fr": "Minuterie 3 (30 min)",
+                "de": "Timer 3 (30 Min.)",
+                "es": "Temporizador 3 (30 min)"
+              }
+            },
+            {
+              "value": "away",
+              "label": {
+                "en": "Away",
+                "fr": "Absent",
+                "de": "Abwesend",
+                "es": "Ausente"
+              }
+            },
+            {
+              "value": "cook30",
+              "label": {
+                "en": "Cooking 30 min",
+                "fr": "Cuisine 30 min",
+                "de": "Kochen 30 Min.",
+                "es": "Cocina 30 min"
+              }
+            },
+            {
+              "value": "cook60",
+              "label": {
+                "en": "Cooking 60 min",
+                "fr": "Cuisine 60 min",
+                "de": "Kochen 60 Min.",
+                "es": "Cocina 60 min"
+              }
+            }
+          ]
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "mode",
+          "type": "string",
+          "label": {
+            "en": "Applied mode",
+            "fr": "Mode appliqué",
+            "de": "Angewandter Modus",
+            "es": "Modo aplicado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "set_speed",
+      "label": {
+        "en": "Set the fan speed",
+        "fr": "Régler la vitesse du ventilateur",
+        "de": "Lüftergeschwindigkeit einstellen",
+        "es": "Ajustar la velocidad del ventilador"
+      },
+      "description": {
+        "en": "Set a manual fan speed, from 0 to 100 %.",
+        "fr": "Fixe une vitesse manuelle du ventilateur, de 0 à 100 %.",
+        "de": "Stellt eine manuelle Lüftergeschwindigkeit von 0 bis 100 % ein.",
+        "es": "Fija una velocidad manual del ventilador, de 0 a 100 %."
+      },
+      "timeout_seconds": 15,
+      "fields": [
+        {
+          "key": "percent",
+          "type": "number",
+          "label": {
+            "en": "Speed (%)",
+            "fr": "Vitesse (%)",
+            "de": "Geschwindigkeit (%)",
+            "es": "Velocidad (%)"
+          },
+          "required": true,
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "outputs": [
+        {
+          "key": "speed",
+          "type": "number",
+          "label": {
+            "en": "Applied speed (%)",
+            "fr": "Vitesse appliquée (%)",
+            "de": "Angewandte Geschwindigkeit (%)",
+            "es": "Velocidad aplicada (%)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_status",
+      "label": {
+        "en": "Read the unit now",
+        "fr": "Lire l'unité maintenant",
+        "de": "Gerät jetzt auslesen",
+        "es": "Leer la unidad ahora"
+      },
+      "description": {
+        "en": "Read the unit right away instead of waiting for the next refresh.",
+        "fr": "Lit l'unité tout de suite sans attendre le prochain rafraîchissement.",
+        "de": "Liest das Gerät sofort aus, ohne die nächste Aktualisierung abzuwarten.",
+        "es": "Lee la unidad de inmediato sin esperar a la próxima actualización."
+      },
+      "timeout_seconds": 15,
+      "outputs": [
+        {
+          "key": "reachable",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Unit reachable",
+            "fr": "Unité joignable",
+            "de": "Gerät erreichbar",
+            "es": "Unidad accesible"
+          }
+        },
+        {
+          "key": "speed",
+          "type": "number",
+          "label": {
+            "en": "Speed (%)",
+            "fr": "Vitesse (%)",
+            "de": "Geschwindigkeit (%)",
+            "es": "Velocidad (%)"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "ventilation_status",
+      "label": {
+        "en": "Ventilation",
+        "fr": "Ventilation",
+        "de": "Lüftung",
+        "es": "Ventilación"
       },
-      "icon": "activity",
+      "description": {
+        "en": "Live fan speed, connection and one-tap presets.",
+        "fr": "Vitesse en direct, connexion et préréglages en un geste.",
+        "de": "Lüfterstufe live, Verbindung und Voreinstellungen per Tipp.",
+        "es": "Velocidad en directo, conexión y preajustes con un toque."
+      },
+      "icon": "wind",
       "action_timeout_seconds": 15
     }
   ]

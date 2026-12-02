@@ -12,6 +12,16 @@ the notes of the version's GitHub Release.
 
 ### Added
 
-- First version of the Itho Daalderop (WiFi add-on) integration, created from the Gladys JavaScript template.
+- First version of the Itho Daalderop (WiFi add-on) integration: local control of the ventilation unit through the WiFi add-on HTTP API (fan speed, presets, temperature and humidity when reported).
+- Scene triggers _Ventilation level changed_ and _Connection changed_, scene actions _Set the ventilation mode_, _Set the fan speed_ and _Read the unit now_, and the _Ventilation_ dashboard widget.
+- Manifest texts and documentation in English, French, German and Spanish.
+
+### Removed
+
+- The demo devices, weather driver and demo scene entries of the template.
+
+### Changed
+
+- The SDK `@gladysassistant/integration-sdk` is at its latest version (0.16.1).
 
 [Unreleased]: https://github.com/gboulvin/gladys-itho-daalderop-wifi-add-on/commits/main
