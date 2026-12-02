@@ -33,7 +33,7 @@
     },
     {
       "key": "host",
-      "type": "text",
+      "type": "string",
       "label": {
         "en": "Address of the WiFi add-on",
         "fr": "Adresse du module WiFi",
@@ -56,7 +56,7 @@
     },
     {
       "key": "username",
-      "type": "text",
+      "type": "string",
       "label": {
         "en": "Username (optional)",
         "fr": "Identifiant (facultatif)",
