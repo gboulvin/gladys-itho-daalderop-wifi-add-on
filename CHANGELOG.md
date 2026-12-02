@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-02
+
 ### Added
 
 - First version of the Itho Daalderop (WiFi add-on) integration: local control of the ventilation unit through the WiFi add-on HTTP API (fan speed, presets, temperature and humidity when reported).
@@ -28,4 +30,5 @@ the notes of the version's GitHub Release.
 
 - The SDK `@gladysassistant/integration-sdk` is at its latest version (0.16.1).
 
-[Unreleased]: https://github.com/gboulvin/gladys-itho-daalderop-wifi-add-on/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-itho-daalderop-wifi-add-on/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-itho-daalderop-wifi-add-on/releases/tag/v1.1.0
