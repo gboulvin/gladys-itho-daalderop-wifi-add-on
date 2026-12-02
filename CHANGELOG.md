@@ -16,6 +16,10 @@ the notes of the version's GitHub Release.
 - Scene triggers _Ventilation level changed_ and _Connection changed_, scene actions _Set the ventilation mode_, _Set the fan speed_ and _Read the unit now_, and the _Ventilation_ dashboard widget.
 - Manifest texts and documentation in English, French, German and Spanish.
 
+### Fixed
+
+- Manifest: the address and username fields now use the `string` field type (`text` is not a valid type), which the store check rejected.
+
 ### Removed
 
 - The demo devices, weather driver and demo scene entries of the template.
