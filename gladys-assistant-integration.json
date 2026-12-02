@@ -1,16 +1,18 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "Itho Daalderop (WiFi add-on)",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Ventilation Itho via module WiFi (très répandu aux Pays-Bas)",
+    "fr": "Intégration Itho Daalderop (WiFi add-on) pour Gladys Assistant.",
+    "de": "Itho Daalderop (WiFi add-on)-Integration für Gladys Assistant.",
+    "es": "Integración de Itho Daalderop (WiFi add-on) para Gladys Assistant."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
+  "docker_image": "ghcr.io/gboulvin/gladys-itho-daalderop-wifi-add-on:1.0.0",
   "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
+  "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-itho-daalderop-wifi-add-on/main/cover.png",
+  "categories": ["climate"],
   "transports": ["local", "cloud"],
   "config_schema": [
     {
